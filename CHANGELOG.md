@@ -6,6 +6,8 @@ All notable changes to Termos are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
 ### Added
 - Split a terminal into up to four horizontal panes with repeated <kbd>⌘H</kbd>. Each pane runs its own shell, starts in the focused pane's working directory, and can be focused by clicking it or from the Terminal menu.
 - Import Terminal Layout… loads YAML files containing named terminals and commands. Each command creates a horizontal pane and is typed at the shell prompt without being run.
@@ -105,7 +107,8 @@ First release.
 - Go to file (<kbd>⌘P</kbd>), from the terminal and the editor.
 - Universal (Apple silicon and Intel), signed and notarized builds, published as a GitHub release for each version tag.
 
-[Unreleased]: https://github.com/tkowalewski/Termos/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/tkowalewski/Termos/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/tkowalewski/Termos/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/tkowalewski/Termos/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/tkowalewski/Termos/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/tkowalewski/Termos/compare/v0.6.0...v0.7.0
