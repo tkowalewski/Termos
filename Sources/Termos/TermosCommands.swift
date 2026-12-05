@@ -86,12 +86,10 @@ struct TermosCommands: Commands {
 
             Divider()
 
-            ForEach(1...9, id: \.self) { number in
-                Button(number == 9 ? "Last Terminal" : "Terminal \(number)") {
-                    state.selectSession(shortcut: number)
-                }
-                .keyboardShortcut(KeyEquivalent(Character(String(number))))
-            }
+            Button("Previous Terminal") { state.selectPreviousSession() }
+                .keyboardShortcut("[")
+            Button("Next Terminal") { state.selectNextSession() }
+                .keyboardShortcut("]")
 
         }
     }

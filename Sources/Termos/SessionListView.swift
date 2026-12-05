@@ -12,7 +12,6 @@ struct SessionListView: View {
             ForEach(state.sessions) { session in
                 SessionRow(
                     session: session,
-                    shortcut: state.shortcutNumber(for: session),
                     isRenaming: renamingID == session.id,
                     onTitleClick: { titleClicked(session) },
                     onRenameEnd: { name in endRename(session, name: name) }
@@ -61,7 +60,6 @@ struct SessionListView: View {
 
 private struct SessionRow: View {
     let session: TerminalSession
-    let shortcut: Int?
     let isRenaming: Bool
     let onTitleClick: () -> Void
     let onRenameEnd: (String?) -> Void
@@ -78,11 +76,6 @@ private struct SessionRow: View {
                     .onTapGesture(perform: onTitleClick)
             }
             Spacer(minLength: 4)
-            if let shortcut {
-                Text("⌘\(shortcut)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 }

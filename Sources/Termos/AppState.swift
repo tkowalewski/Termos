@@ -453,26 +453,27 @@ final class AppState {
         remove(session)
     }
 
-    /// Cmd+1…8 pick the terminal at that position, Cmd+9 always picks the last one.
-    func selectSession(shortcut number: Int) {
-        guard !sessions.isEmpty else { return }
-        if number == 9 {
-            activeSessionID = sessions.last?.id
-        } else if number - 1 < sessions.count {
-            activeSessionID = sessions[number - 1].id
-        }
+    /// Cmd+[ selects the previous terminal, wrapping from the first to the last.
+    func selectPreviousSession() {
+        selectSession(offset: -1)
+    }
+
+    /// Cmd+] selects the next terminal, wrapping from the last to the first.
+    func selectNextSession() {
+        selectSession(offset: 1)
+    }
+
+    private func selectSession(offset: Int) {
+        guard sessions.count > 1,
+              let activeSessionID,
+              let index = sessions.firstIndex(where: { $0.id == activeSessionID }) else { return }
+        let nextIndex = (index + offset + sessions.count) % sessions.count
+        self.activeSessionID = sessions[nextIndex].id
     }
 
     /// Reorders terminals dragged in the list; their shortcuts follow the new positions.
     func moveSessions(fromOffsets source: IndexSet, toOffset destination: Int) {
         sessions.move(fromOffsets: source, toOffset: destination)
-    }
-
-    /// The shortcut shown next to a terminal in the list, matching `selectSession(shortcut:)`.
-    func shortcutNumber(for session: TerminalSession) -> Int? {
-        guard let index = sessions.firstIndex(where: { $0.id == session.id }) else { return nil }
-        if index < 8 { return index + 1 }
-        return index == sessions.count - 1 ? 9 : nil
     }
 
     private func remove(_ session: TerminalSession) {

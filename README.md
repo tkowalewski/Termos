@@ -80,8 +80,8 @@ The main window is an ordinary terminal. When you need to look at or change a fi
 | <kbd>⌘T</kbd> | New terminal |
 | <kbd>⌘H</kbd> | Add a horizontal pane, up to four panes |
 | <kbd>⌘W</kbd> | Close review mode or the open file in the editor, otherwise the focused pane of a split terminal, otherwise the terminal |
-| <kbd>⌘1</kbd> … <kbd>⌘8</kbd> | Switch to terminal 1–8 |
-| <kbd>⌘9</kbd> | Switch to the last terminal |
+| <kbd>⌘[</kbd> | Previous terminal |
+| <kbd>⌘]</kbd> | Next terminal |
 
 ### Files and editor
 | Shortcut | Action |
