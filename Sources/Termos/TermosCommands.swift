@@ -71,8 +71,9 @@ struct TermosCommands: Commands {
         CommandMenu("Terminal") {
             Button("Split Terminal") { state.splitTerminal() }
                 .keyboardShortcut("h")
-            Button("Focus Upper Pane") { state.focusPane(0) }
-            Button("Focus Lower Pane") { state.focusPane(1) }
+            ForEach(0..<TerminalSession.maximumPaneCount, id: \.self) { index in
+                Button("Focus Pane \(index + 1)") { state.focusPane(index) }
+            }
 
             Divider()
 

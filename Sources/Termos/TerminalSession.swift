@@ -3,13 +3,15 @@ import Observation
 import SwiftTerm
 
 /// A terminal in the list: one shell running in a pseudo-terminal, with its view,
-/// or two of them when split into an upper and a lower pane (Cmd+H).
+/// or up to four of them when split (Cmd+H).
 ///
 /// The views are kept alive while the session is hidden, so switching terminals
 /// never loses scrollback or the state of the running program.
 @MainActor
 @Observable
 final class TerminalSession: Identifiable {
+    static let maximumPaneCount = 4
+
     let id = UUID()
     /// Name given by the user in the terminal list. Overrides the shell's title while set.
     var customTitle: String?
@@ -19,7 +21,7 @@ final class TerminalSession: Identifiable {
         customTitle ?? titles[ObjectIdentifier(focusedPane)] ?? shellName
     }
 
-    /// The upper pane, then the lower one when split.
+    /// Panes in display order: top to bottom.
     private(set) var panes: [LocalProcessTerminalView] = []
     /// The pane that has (or gets back) keyboard focus and whose directory the file browser follows.
     var focusedPaneIndex = 0
@@ -29,6 +31,7 @@ final class TerminalSession: Identifiable {
     }
 
     var isSplit: Bool { panes.count > 1 }
+    var canSplit: Bool { panes.count < Self.maximumPaneCount }
 
     private let shellName: String
     /// Titles set by the shell or the running program, per pane.
@@ -55,9 +58,9 @@ final class TerminalSession: Identifiable {
         panes = [makePane(directory: startDirectory)]
     }
 
-    /// Opens a second shell below, in the focused pane's working directory, and focuses it.
+    /// Opens a shell in the focused pane's working directory, and focuses it.
     func split() {
-        guard !isSplit else { return }
+        guard canSplit else { return }
         panes.append(makePane(directory: currentDirectory()))
         focusedPaneIndex = panes.count - 1
     }

@@ -424,14 +424,15 @@ final class AppState {
         session.customTitle = trimmed.isEmpty ? nil : trimmed
     }
 
-    /// Cmd+H: splits the shown terminal into an upper and a lower pane.
+    /// Cmd+H: adds a pane to the shown terminal, up to four panes.
     func splitTerminal() {
         guard let session = activeSession, session.review == nil, !session.editor.isVisible else { return }
+        guard session.canSplit else { return }
         session.split()
         mainFocusRequest += 1
     }
 
-    /// Terminal menu: moves keyboard focus to the upper or lower pane of a split terminal.
+    /// Terminal menu: moves keyboard focus to a pane of a split terminal.
     func focusPane(_ index: Int) {
         guard let session = activeSession, session.isSplit, session.review == nil,
               !session.editor.isVisible, session.panes.indices.contains(index) else { return }

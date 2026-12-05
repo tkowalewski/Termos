@@ -20,7 +20,7 @@ struct TerminalHostView: NSViewRepresentable {
     }
 }
 
-/// Lays out one terminal view, or two split into an upper and a lower pane.
+/// Lays out one terminal view or up to four panes stacked vertically.
 final class TerminalContainerView: NSView {
     static let padding: CGFloat = 10
 
@@ -29,14 +29,12 @@ final class TerminalContainerView: NSView {
 
     private var panes: [LocalProcessTerminalView] = []
     private var focusedIndex = 0
-    private let separator = NSBox()
     private var lastFocusRequest = 0
     private var eventMonitor: Any?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        separator.boxType = .separator
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { [weak self] event in
             guard let self else { return event }
             if event.type == .leftMouseDown {
@@ -73,12 +71,8 @@ final class TerminalContainerView: NSView {
                 addSubview(pane)
             }
             panes = newPanes
-            if panes.count > 1 {
-                if separator.superview == nil { addSubview(separator) }
-            } else {
-                separator.removeFromSuperview()
-            }
             needsLayout = true
+            needsDisplay = true
             applyColors()
         }
         focusedIndex = index
@@ -95,14 +89,29 @@ final class TerminalContainerView: NSView {
             return
         }
 
-        // Two equal halves, upper pane first (the container is not flipped, so it gets the higher y).
-        let half = (bounds.height / 2).rounded(.down)
-        let lower = NSRect(x: 0, y: 0, width: bounds.width, height: half)
-        let upper = NSRect(x: 0, y: half + 1, width: bounds.width, height: bounds.height - half - 1)
-        separator.frame = NSRect(x: 0, y: half, width: bounds.width, height: 1)
-        for (pane, rect) in zip(panes, [upper, lower]) {
+        let paneHeight = (bounds.height / CGFloat(panes.count)).rounded(.down)
+        let rects = panes.indices.map { index in
+            let y = bounds.height - CGFloat(index + 1) * paneHeight
+            let height = index == panes.count - 1
+                ? bounds.height - CGFloat(index) * paneHeight
+                : paneHeight
+            return NSRect(x: 0, y: y, width: bounds.width, height: height)
+        }
+        for (pane, rect) in zip(panes, rects) {
             let inset = rect.insetBy(dx: Self.padding, dy: Self.padding)
             pane.frame = inset.isNull ? .zero : inset
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard panes.count > 1 else { return }
+
+        NSColor.separatorColor.setFill()
+        let paneHeight = (bounds.height / CGFloat(panes.count)).rounded(.down)
+        for index in 1..<panes.count {
+            let y = CGFloat(index) * paneHeight
+            NSRect(x: 0, y: y, width: bounds.width, height: 1).fill()
         }
     }
 
@@ -117,7 +126,9 @@ final class TerminalContainerView: NSView {
         guard event.window === window, panes.count > 1 else { return }
         let point = convert(event.locationInWindow, from: nil)
         guard bounds.contains(point) else { return }
-        let index = point.y >= bounds.height / 2 ? 0 : 1
+        let paneHeight = bounds.height / CGFloat(panes.count)
+        let rowFromBottom = min(Int(point.y / paneHeight), panes.count - 1)
+        let index = panes.count - rowFromBottom - 1
         if index != focusedIndex { onFocusPane?(index) }
     }
 

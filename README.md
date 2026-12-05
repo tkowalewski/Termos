@@ -22,8 +22,7 @@ The main window is an ordinary terminal. When you need to look at or change a fi
 - Each terminal keeps 10,000 lines of scrollback.
 - A new terminal opens in the working directory of the current one.
 - Click the name of the active terminal (or use Rename Terminal in its context menu) to rename it. An empty name brings back the title set by the shell.
-- <kbd>⌥</kbd> types characters from your keyboard layout (e.g. <kbd>⌥L</kbd> gives `ł` on the Polish layout) instead of acting as Meta. <kbd>⌥←</kbd> / <kbd>⌥→</kbd> still jump by word.
-- <kbd>⌘H</kbd> splits the terminal into an upper and a lower pane, each with its own shell. The new shell starts in the working directory of the current one. Click a pane to focus it; the file browser, go to file and search in files follow the focused pane. Hide Termos stays in the Termos menu, without a shortcut.
+- <kbd>⌘H</kbd> splits the terminal into up to four horizontal panes, each with its own shell. Repeat it to add another pane; new shells start in the working directory of the focused pane. Click a pane to focus it; the file browser, go to file and search in files follow the focused pane. Hide Termos stays in the Termos menu, without a shortcut.
 - <kbd>⌘</kbd>-click a file path in the output, such as `Sources/App.swift:12:5` from a compiler, `rg -n`, `git diff` or a stack trace, to open the file in the editor at that line and column. Relative paths are resolved against the working directory of the clicked pane. Holding <kbd>⌘</kbd> underlines the path under the pointer. Folders and files the editor can't open (binary, larger than 10 MB) open in their default app, and web links in the browser.
 - Typing `exit` in the shell closes its pane, or its terminal when it is not split. Closing the last terminal quits the app.
 - Closing a terminal with <kbd>⌘W</kbd> or Close Terminal in its context menu asks first. `exit` closes it without asking.
@@ -79,7 +78,7 @@ The main window is an ordinary terminal. When you need to look at or change a fi
 | Shortcut | Action |
 | --- | --- |
 | <kbd>⌘T</kbd> | New terminal |
-| <kbd>⌘H</kbd> | Split the terminal into an upper and a lower pane |
+| <kbd>⌘H</kbd> | Add a horizontal pane, up to four panes |
 | <kbd>⌘W</kbd> | Close review mode or the open file in the editor, otherwise the focused pane of a split terminal, otherwise the terminal |
 | <kbd>⌘1</kbd> … <kbd>⌘8</kbd> | Switch to terminal 1–8 |
 | <kbd>⌘9</kbd> | Switch to the last terminal |

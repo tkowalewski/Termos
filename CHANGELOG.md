@@ -6,6 +6,9 @@ All notable changes to Termos are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+- Split a terminal into up to four horizontal panes with repeated <kbd>⌘H</kbd>. Each pane runs its own shell, starts in the focused pane's working directory, and can be focused by clicking it or from the Terminal menu.
+
 ## [0.9.0] - 2026-11-05
 
 ### Added
