@@ -10,7 +10,7 @@ import SwiftTerm
 @MainActor
 @Observable
 final class TerminalSession: Identifiable {
-    static let maximumPaneCount = 4
+    nonisolated static let maximumPaneCount = 4
 
     let id = UUID()
     /// Name given by the user in the terminal list. Overrides the shell's title while set.
@@ -53,9 +53,13 @@ final class TerminalSession: Identifiable {
     /// Called when a file or directory named in the output is Cmd+clicked.
     @ObservationIgnored var onOpenFile: ((TerminalSession, TerminalFileLink) -> Void)?
 
-    init(startDirectory: URL?) {
+    init(startDirectory: URL?, commands: [String] = []) {
         shellName = (Self.loginShell() as NSString).lastPathComponent
-        panes = [makePane(directory: startDirectory)]
+        let paneCommands = Array(commands.prefix(Self.maximumPaneCount))
+        panes = [makePane(directory: startDirectory, command: paneCommands.first)]
+        for command in paneCommands.dropFirst() {
+            panes.append(makePane(directory: startDirectory, command: command))
+        }
     }
 
     /// Opens a shell in the focused pane's working directory, and focuses it.
@@ -88,7 +92,7 @@ final class TerminalSession: Identifiable {
         panes.forEach { $0.terminate() }
     }
 
-    private func makePane(directory: URL?) -> LocalProcessTerminalView {
+    private func makePane(directory: URL?, command: String? = nil) -> LocalProcessTerminalView {
         let shell = Self.loginShell()
         let pane = TermosTerminalView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
         pane.onOpenLink = { [weak self] pane, link in self?.openLink(link, from: pane) }
@@ -106,6 +110,9 @@ final class TerminalSession: Identifiable {
             execName: "-" + (shell as NSString).lastPathComponent,
             currentDirectory: directory?.path ?? FileManager.default.homeDirectoryForCurrentUser.path
         )
+        if let command {
+            pane.prefill(command)
+        }
         return pane
     }
 

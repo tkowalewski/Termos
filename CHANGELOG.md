@@ -8,6 +8,7 @@ All notable changes to Termos are listed here, newest first. The format follows
 
 ### Added
 - Split a terminal into up to four horizontal panes with repeated <kbd>⌘H</kbd>. Each pane runs its own shell, starts in the focused pane's working directory, and can be focused by clicking it or from the Terminal menu.
+- Import Terminal Layout… loads YAML files containing named terminals and commands. Each command creates a horizontal pane and is typed at the shell prompt without being run.
 
 ### Changed
 - Terminal navigation now uses <kbd>⌘[</kbd> and <kbd>⌘]</kbd> for the previous and next terminal.

@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import UniformTypeIdentifiers
 
 @MainActor
 @Observable
@@ -225,6 +226,33 @@ final class AppState {
         mainFocusRequest += 1
     }
 
+    /// Imports terminal sessions and their commands from a YAML layout file.
+    func importTerminalLayout() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = ["yaml", "yml"].compactMap { extensionName in
+            UTType(filenameExtension: extensionName)
+        }
+        panel.directoryURL = activeSession?.currentDirectory()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            let layouts = try TerminalLayout.load(from: url)
+            let directory = activeSession?.currentDirectory()
+            for layout in layouts {
+                let session = makeSession(directory: directory, commands: layout.commands)
+                session.customTitle = layout.name
+                sessions.append(session)
+                activeSessionID = session.id
+            }
+            mainFocusRequest += 1
+        } catch {
+            Alerts.show(error)
+        }
+    }
+
     func openFile(_ url: URL) {
         guard let editor = activeSession?.editor else { return }
         hideReview()
@@ -406,16 +434,20 @@ final class AppState {
 
     /// Opens a new terminal in the working directory of the active one.
     func newSession() {
-        let directory = activeSession?.currentDirectory()
-        let session = TerminalSession(startDirectory: directory)
+        let session = makeSession(directory: activeSession?.currentDirectory())
+        sessions.append(session)
+        activeSessionID = session.id
+    }
+
+    private func makeSession(directory: URL?, commands: [String] = []) -> TerminalSession {
+        let session = TerminalSession(startDirectory: directory, commands: commands)
         session.onExit = { [weak self] session in
             // The shell is already gone; unsaved files can still be saved.
             _ = self?.resolveUnsavedDocuments(in: session)
             self?.remove(session)
         }
         session.onOpenFile = { [weak self] session, link in self?.open(link, in: session) }
-        sessions.append(session)
-        activeSessionID = session.id
+        return session
     }
 
     /// Names a terminal in the list. An empty name goes back to the title set by the shell.

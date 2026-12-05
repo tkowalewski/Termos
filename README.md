@@ -21,11 +21,23 @@ The main window is an ordinary terminal. When you need to look at or change a fi
 - Terminals keep running in the background, with their scrollback, while you work in another one.
 - Each terminal keeps 10,000 lines of scrollback.
 - A new terminal opens in the working directory of the current one.
+- Import Terminal Layout… loads a YAML file with named terminals and commands; each command gets its own horizontal pane and is typed at the shell prompt without being run.
 - Click the name of the active terminal (or use Rename Terminal in its context menu) to rename it. An empty name brings back the title set by the shell.
 - <kbd>⌘H</kbd> splits the terminal into up to four horizontal panes, each with its own shell. Repeat it to add another pane; new shells start in the working directory of the focused pane. Click a pane to focus it; the file browser, go to file and search in files follow the focused pane. Hide Termos stays in the Termos menu, without a shortcut.
 - <kbd>⌘</kbd>-click a file path in the output, such as `Sources/App.swift:12:5` from a compiler, `rg -n`, `git diff` or a stack trace, to open the file in the editor at that line and column. Relative paths are resolved against the working directory of the clicked pane. Holding <kbd>⌘</kbd> underlines the path under the pointer. Folders and files the editor can't open (binary, larger than 10 MB) open in their default app, and web links in the browser.
 - Typing `exit` in the shell closes its pane, or its terminal when it is not split. Closing the last terminal quits the app.
 - Closing a terminal with <kbd>⌘W</kbd> or Close Terminal in its context menu asks first. `exit` closes it without asking.
+- Terminal layouts use this YAML shape:
+
+```yaml
+- name: Test
+  commands:
+    - ls -las
+    - bundle exec karafka
+- name: Kaboom
+  commands:
+    - htop
+```
 
 ### File browser
 - Hidden by default. Toggle it with <kbd>⌘B</kbd>. Each terminal shows or hides its own file browser.

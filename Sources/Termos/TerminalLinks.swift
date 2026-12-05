@@ -8,6 +8,31 @@ final class TermosTerminalView: LocalProcessTerminalView {
     /// Called with the text of a Cmd+clicked link: a URL, or a path that may end in ":line" or ":line:column".
     var onOpenLink: ((TermosTerminalView, String) -> Void)?
 
+    private var inputTimer: Timer?
+
+    /// Types `text` at the shell prompt without running it. Waits until the shell's line
+    /// editor is active (the tty is no longer in echoing, line-buffered mode); earlier
+    /// input would be echoed by the tty and then drawn again by the shell.
+    func prefill(_ text: String) {
+        let input = Array(text.utf8)
+        let deadline = Date().addingTimeInterval(15)
+        inputTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] timer in
+            guard let self else { return timer.invalidate() }
+            guard isLineEditorActive || Date() > deadline else { return }
+            timer.invalidate()
+            // Let the shell finish drawing its prompt.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.process.send(data: input[...])
+            }
+        }
+    }
+
+    private var isLineEditorActive: Bool {
+        var attributes = termios()
+        guard process.childfd >= 0, tcgetattr(process.childfd, &attributes) == 0 else { return false }
+        return attributes.c_lflag & tcflag_t(ECHO | ICANON) == 0
+    }
+
     override func requestOpenLink(source: TerminalView, link: String, params: [String: String]) {
         if let onOpenLink {
             onOpenLink(self, link)

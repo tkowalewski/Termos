@@ -19,6 +19,7 @@ struct TermosCommands: Commands {
                 .keyboardShortcut("n")
             Button("Open…") { state.showOpenPanel() }
                 .keyboardShortcut("o")
+            Button("Import Terminal Layout…") { state.importTerminalLayout() }
             Button("Close") { state.closeActiveItem() }
                 .keyboardShortcut("w")
         }
