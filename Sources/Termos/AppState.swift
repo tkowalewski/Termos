@@ -240,8 +240,9 @@ final class AppState {
 
         do {
             let layouts = try TerminalLayout.load(from: url)
-            let directory = activeSession?.currentDirectory()
+            let baseDirectory = activeSession?.currentDirectory()
             for layout in layouts {
+                let directory = try layout.directory(relativeTo: baseDirectory)
                 let session = makeSession(directory: directory, commands: layout.commands)
                 session.customTitle = layout.name
                 sessions.append(session)

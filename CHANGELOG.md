@@ -6,6 +6,9 @@ All notable changes to Termos are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+- Terminal layout YAML files can set each terminal's starting directory with `dir`, including paths using `~`.
+
 ## [0.10.0] - 2026-12-05
 
 ### Added
