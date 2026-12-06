@@ -6,6 +6,12 @@ All notable changes to Termos are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+- A custom AppKit-based editor replaces the CodeEdit editor dependencies, with line numbers, light and dark themes, syntax highlighting for common languages, and basic multi-cursor editing. Use <kbd>⌘D</kbd> to add the next occurrence, or <kbd>⌥⌘↑</kbd> / <kbd>⌥⌘↓</kbd> to add a cursor on the adjacent line.
+
+### Changed
+- <kbd>Tab</kbd> inserts two spaces, and saving removes trailing spaces and tabs from every line, including Markdown.
+
 ## [0.11.0] - 2026-12-06
 
 ### Added

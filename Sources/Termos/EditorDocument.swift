@@ -1,6 +1,4 @@
 import AppKit
-import CodeEditLanguages
-import CodeEditSourceEditor
 import Observation
 import UniformTypeIdentifiers
 
@@ -37,12 +35,11 @@ final class EditorDocument: Identifiable {
     /// Shown in place of the file name while the document has no URL.
     @ObservationIgnored private let untitledName: String
 
-    @ObservationIgnored let controller: TextViewController
-    @ObservationIgnored private let changeTracker = ChangeTracker()
+    @ObservationIgnored let controller: EditorViewController
     @ObservationIgnored private var encoding: String.Encoding
     @ObservationIgnored private var diskModificationDate: Date?
     /// Text to select and scroll to once the editor is laid out in the window.
-    @ObservationIgnored private var pendingReveal: CursorPosition?
+    @ObservationIgnored private var pendingReveal: EditorCursorPosition?
 
     var name: String { url?.lastPathComponent ?? untitledName }
 
@@ -71,25 +68,19 @@ final class EditorDocument: Identifiable {
         self.encoding = encoding
         diskModificationDate = url.flatMap(Self.modificationDate(of:))
 
-        let erbHighlighter = ERBHighlighter()
-        controller = TextViewController(
+        controller = EditorViewController(
             string: text,
-            language: url.map { Self.language(for: $0, text: text) } ?? .default,
-            configuration: EditorAppearance.configuration(for: NSApp.effectiveAppearance),
-            cursorPositions: [CursorPosition(line: 1, column: 1)],
-            // The ERB highlighter goes first: inside ERB tags its Ruby colors win.
-            highlightProviders: [erbHighlighter, TreeSitterClient()],
-            coordinators: [changeTracker]
+            language: url.map { Self.language(for: $0, text: text) } ?? .plain,
+            appearance: NSApp.effectiveAppearance
         )
-        erbHighlighter.isEnabled = { [weak self] in self?.url.map(Self.isERB) ?? false }
-        changeTracker.onChange = { [weak self] in self?.isDirty = true }
+        controller.onTextChange = { [weak self] in self?.isDirty = true }
     }
 
     /// Writes the file. `destination` gives an untitled document its location;
     /// the language is then detected from the new file name.
     func save(to destination: URL? = nil) throws {
         guard let target = destination ?? url else { return }
-        trimTrailingWhitespace(fileExtension: target.pathExtension)
+        trimTrailingWhitespace()
         let text = controller.text
         guard let data = text.data(using: encoding) ?? text.data(using: .utf8) else {
             throw EditorDocumentError.unreadable(target)
@@ -97,28 +88,19 @@ final class EditorDocument: Identifiable {
         try data.write(to: target, options: .atomic)
         if target != url {
             url = target
-            controller.language = Self.language(for: target, text: text)
+            controller.setLanguage(Self.language(for: target, text: text))
         }
         diskModificationDate = Self.modificationDate(of: target)
         isDirty = false
     }
 
-    /// Detects the language from the file name, covering Ruby files that
-    /// CodeEditLanguages only knows by the `.rb` extension. ERB templates get the
-    /// language of the name without `.erb` (HTML for `.html.erb`); the Ruby in their
-    /// tags is highlighted by `ERBHighlighter`.
-    private static func language(for url: URL, text: String) -> CodeLanguage {
-        let name = url.lastPathComponent.lowercased()
-        if name == "gemfile" || url.pathExtension.lowercased() == "gemspec" {
-            return .ruby
-        }
+    /// Detects the language from the file name, with common template and scripting
+    /// extensions handled explicitly.
+    private static func language(for url: URL, text: String) -> EditorLanguage {
         if isERB(url) {
-            let template = url.deletingPathExtension()
-            return template.pathExtension.isEmpty
-                ? .default
-                : CodeLanguage.detectLanguageFrom(url: template, prefixBuffer: String(text.prefix(256)))
+            return .html
         }
-        return CodeLanguage.detectLanguageFrom(url: url, prefixBuffer: String(text.prefix(256)))
+        return EditorLanguage.detect(url: url, text: text)
     }
 
     private static func isERB(_ url: URL) -> Bool {
@@ -144,10 +126,8 @@ final class EditorDocument: Identifiable {
     private static let trailingWhitespace = try! NSRegularExpression(pattern: "[ \\t]+$", options: .anchorsMatchLines)
 
     /// Removes spaces and tabs at line ends in the editor itself, as one undo step.
-    /// Markdown is left alone: two trailing spaces there are a line break.
-    private func trimTrailingWhitespace(fileExtension: String) {
-        guard !["md", "markdown"].contains(fileExtension.lowercased()),
-              let textView = controller.textView else { return }
+    private func trimTrailingWhitespace() {
+        let textView = controller.textView
         let text = textView.string
         let ranges = Self.trailingWhitespace
             .matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
@@ -155,29 +135,30 @@ final class EditorDocument: Identifiable {
         guard !ranges.isEmpty else { return }
 
         textView.undoManager?.beginUndoGrouping()
-        textView.replaceCharacters(in: ranges, with: "")
+        for range in ranges.sorted(by: { $0.location > $1.location }) {
+            textView.replaceCharacters(in: range, with: "")
+        }
         textView.undoManager?.endUndoGrouping()
     }
 
     /// Selects `length` characters at a 1-based line and UTF-16 column and scrolls them
     /// into the middle of the editor, now if it is on screen or else once it is shown.
     func reveal(line: Int, column: Int, length: Int) {
-        pendingReveal = CursorPosition(
-            start: .init(line: line, column: column),
-            end: .init(line: line, column: column + length)
+        pendingReveal = EditorCursorPosition(
+            start: (line: line, column: column),
+            end: (line: line, column: column + length)
         )
-        if controller.textView?.window != nil { applyPendingReveal() }
+        if controller.textView.window != nil { applyPendingReveal() }
     }
 
     /// Called by the editor host after it has laid the editor out.
     func applyPendingReveal() {
-        guard let position = pendingReveal, let textView = controller.textView else { return }
+        guard let position = pendingReveal else { return }
+        let textView = controller.textView
         pendingReveal = nil
         textView.layoutSubtreeIfNeeded()
         controller.setCursorPositions([position])
-        if let range = textView.selectionManager.textSelections.first?.range {
-            textView.scrollToRange(range, center: true)
-        }
+        controller.scrollToSelection()
     }
 
     /// Records the current disk state as seen, so the user is not asked again.
@@ -204,17 +185,5 @@ final class EditorDocument: Identifiable {
     private static func modificationDate(of url: URL) -> Date? {
         // Uncached read: URL resource values may be served from a stale cache.
         (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
-    }
-}
-
-/// Reports edits from the editor. The controller keeps coordinators weakly,
-/// so the document owns this object.
-private final class ChangeTracker: TextViewCoordinator {
-    var onChange: (() -> Void)?
-
-    func prepareCoordinator(controller: TextViewController) {}
-
-    func textViewDidChangeText(controller: TextViewController) {
-        onChange?()
     }
 }

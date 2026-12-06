@@ -192,7 +192,7 @@ final class AppState {
     /// The editor's selection when it is a single, non-empty line.
     private func selectedEditorText() -> String? {
         guard let textView = activeDocument?.controller.textView,
-              let range = textView.selectionManager.textSelections.first?.range,
+              let range = textView.selectedRanges.first?.rangeValue,
               range.length > 0, range.length <= 200 else { return nil }
         let text = (textView.string as NSString).substring(with: range)
         return text.contains(where: \.isNewline) ? nil : text

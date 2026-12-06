@@ -1,5 +1,4 @@
 import AppKit
-import CodeEditSourceEditor
 import SwiftUI
 
 /// Tabs of the open files above the editor of the active one, with a status bar below.
@@ -240,9 +239,7 @@ final class EditorContainerView: NSView {
     private func applyTheme() {
         guard let controller = current?.controller else { return }
         let theme = EditorAppearance.theme(for: effectiveAppearance)
-        if controller.configuration.appearance.theme != theme {
-            controller.configuration.appearance.theme = theme
-        }
+        controller.applyTheme(theme)
     }
 
     /// Re-applies the selections once the editor is laid out in the window.
@@ -252,10 +249,9 @@ final class EditorContainerView: NSView {
     /// no gutter yet, so Up/Down would aim outside the text and not move at all.
     private func refreshCursorPositions() {
         DispatchQueue.main.async { [weak self] in
-            guard let textView = self?.current?.controller.textView, textView.window != nil,
-                  let selectionManager = textView.selectionManager else { return }
+            guard let textView = self?.current?.controller.textView, textView.window != nil else { return }
             textView.layoutSubtreeIfNeeded()
-            selectionManager.setSelectedRanges(selectionManager.textSelections.map(\.range))
+            textView.setEditorSelections(textView.editorSelections)
             self?.current?.applyPendingReveal()
         }
     }

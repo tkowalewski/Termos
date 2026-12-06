@@ -51,18 +51,18 @@ The main window is an ordinary terminal. When you need to look at or change a fi
 
 ### Editor
 - Opens in place of the terminal. The terminal keeps running behind it.
-- Syntax highlighting (tree-sitter) with Xcode-like light and dark themes. ERB templates (`*.html.erb`, `*.js.erb`, …) get the Ruby in their tags highlighted on top of the template's language.
+- Syntax highlighting for common languages with Xcode-like light and dark themes.
 - Long lines do not wrap; scroll sideways to see them.
-- Indents with two spaces: <kbd>Tab</kbd> and the automatic indentation after <kbd>Return</kbd> insert spaces, not tab characters.
+- <kbd>Tab</kbd> inserts two spaces. Basic multi-cursor editing is available with <kbd>⌘D</kbd> for the next occurrence and <kbd>⌥⌘↑</kbd> / <kbd>⌥⌘↓</kbd> for a cursor on the adjacent line.
 - Tabs for open files. A dot on a tab marks unsaved changes.
 - A status bar at the bottom shows the file's path relative to the terminal's working directory (or the full path, with `~`, for files outside it). Click the file icon to copy the path.
 - <kbd>⌘N</kbd> opens a new, untitled file. The first save asks where to put it, starting in the terminal's working directory; syntax highlighting follows the chosen file name.
 - Undo history and cursor position are kept per file when switching tabs.
-- Saving removes spaces and tabs at the ends of lines, except in Markdown files, where two trailing spaces mean a line break. <kbd>⌘Z</kbd> brings them back in one step.
+- Saving removes spaces and tabs at the ends of every line, including Markdown. <kbd>⌘Z</kbd> brings them back in one step.
 - Detects changes made on disk, for example from the terminal. Unchanged files reload silently; if you have unsaved edits, Termos asks first.
 - Asks before discarding unsaved changes when closing a file or terminal, and when quitting.
 - Refuses binary files and files larger than 10 MB.
-- Find in file (<kbd>⌘F</kbd>), provided by the editor component.
+- Find in file (<kbd>⌘F</kbd>).
 - <kbd>⌘M</kbd> switches a Markdown file between the editor and a rendered preview (GitHub-flavored: tables, task lists, strikethrough, footnotes). Links to other files open them in the editor, web links in the browser. Minimize stays in the Window menu, without a shortcut.
 
 ### Go to file
@@ -162,8 +162,8 @@ swift scripts/make-icon.swift
 ## Built with
 
 - [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm): terminal emulation
-- [CodeEditSourceEditor](https://github.com/CodeEditApp/CodeEditSourceEditor) and [CodeEditTextView](https://github.com/CodeEditApp/CodeEditTextView): the editor, including multiple selections. CodeEditTextView is included in `Vendor/` with a fix for horizontal scrolling.
-- [CodeEditLanguages](https://github.com/CodeEditApp/CodeEditLanguages): tree-sitter grammars for syntax highlighting
+- AppKit `NSTextView`: the custom editor, line-number gutter, undo/redo and multiple selections
+- `EditorSyntaxHighlighter`: lightweight regex-based syntax highlighting for common languages
 
 ## Project layout
 
@@ -171,7 +171,7 @@ swift scripts/make-icon.swift
 | --- | --- |
 | `Sources/Termos/` | The app: state (`AppState`), terminals, file browser, editor, go to file, search in files |
 | `Sources/Termos/Resources/` | App icon |
-| `Vendor/CodeEditTextView/` | Patched copy of CodeEditTextView (see its README) |
+| `Sources/Termos/Editor*.swift` | Custom editor, syntax highlighting and multi-cursor editing |
 | `scripts/bundle.sh` | Builds `build/Termos.app` |
 | `scripts/release.sh` | Builds a signed, notarized `build/Termos.zip` |
 | `.github/workflows/release.yml` | Publishes a GitHub release for each `v*` tag |
